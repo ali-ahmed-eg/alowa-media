@@ -28,12 +28,12 @@ jobs:
       - name: Download
         run: |
           set -e
-          curl -sSL --fail "${{ steps.plan.outputs.src }}" -o /tmp/asset
-          ls -la /tmp/asset
+          curl -sSL --fail "${{ steps.plan.outputs.src }}" -o "/tmp/${{ steps.plan.outputs.file }}"
+          ls -la "/tmp/${{ steps.plan.outputs.file }}"
       - name: Publish as a release asset
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -e
-          gh release create "${{ steps.plan.outputs.rel }}" "/tmp/asset#${{ steps.plan.outputs.file }}" \
+          gh release create "${{ steps.plan.outputs.rel }}" "/tmp/${{ steps.plan.outputs.file }}" \
             --repo "$GITHUB_REPOSITORY" --title "${{ steps.plan.outputs.rel }}" --notes "ingested"
