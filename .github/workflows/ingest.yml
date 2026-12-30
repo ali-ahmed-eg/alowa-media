@@ -16,7 +16,7 @@ jobs:
           if [ "${REF#ingest-test}" != "$REF" ]; then
             echo "src=https://github.com/ali-ahmed-eg/alowa-media/releases/download/geo1-explanation-v1/geo1-expl-3.mp4" >> "$GITHUB_OUTPUT"
             echo "file=route-test.mp4" >> "$GITHUB_OUTPUT"
-            echo "rel=ingest-test-1" >> "$GITHUB_OUTPUT"
+            echo "rel=${REF}" >> "$GITHUB_OUTPUT"
           else
             BODY="${REF#ingest-}"
             REPO="${BODY%%--*}"; REST="${BODY#*--}"
