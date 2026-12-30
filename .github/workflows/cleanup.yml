@@ -1,0 +1,21 @@
+name: cleanup
+on:
+  push:
+    tags: ['cleanup-*']
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete the named releases and their tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          BODY="${GITHUB_REF_NAME#cleanup-}"
+          for R in ${BODY//--/ }; do
+            echo "deleting $R"
+            gh release delete "$R" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
+          done
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$GITHUB_REF_NAME" || true
