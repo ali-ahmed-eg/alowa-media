@@ -1,0 +1,39 @@
+name: ingest
+on:
+  push:
+    tags: ['ingest-*']
+permissions:
+  contents: write
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Work out the source and the release
+        id: plan
+        run: |
+          set -e
+          REF="${GITHUB_REF_NAME}"
+          if [ "${REF#ingest-test}" != "$REF" ]; then
+            echo "src=https://github.com/ali-ahmed-eg/alowa-media/releases/download/geo1-explanation-v1/geo1-expl-3.mp4" >> "$GITHUB_OUTPUT"
+            echo "file=route-test.mp4" >> "$GITHUB_OUTPUT"
+            echo "rel=ingest-test-1" >> "$GITHUB_OUTPUT"
+          else
+            BODY="${REF#ingest-}"
+            REPO="${BODY%%--*}"; REST="${BODY#*--}"
+            REL="${REST%%--*}"; FILE="${REST#*--}"
+            echo "src=https://raw.githubusercontent.com/ali-ahmed-eg/${REPO}/main/${FILE}" >> "$GITHUB_OUTPUT"
+            echo "file=${FILE}" >> "$GITHUB_OUTPUT"
+            echo "rel=${REL}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Download
+        run: |
+          set -e
+          curl -sSL --fail "${{ steps.plan.outputs.src }}" -o /tmp/asset
+          ls -la /tmp/asset
+      - name: Publish as a release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          gh release create "${{ steps.plan.outputs.rel }}" "/tmp/asset#${{ steps.plan.outputs.file }}" \
+            --repo "$GITHUB_REPOSITORY" --title "${{ steps.plan.outputs.rel }}" --notes "ingested"
